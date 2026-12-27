@@ -1,4 +1,4 @@
-const BASE_URL = 'https://29.javascript.htmlacademy.pro/kekstagram';
+const BASE_URL = 'https://32.javascript.htmlacademy.pro/kekstagram/';
 
 const request = async (url, options) => {
   const response = await fetch(url, options);
@@ -9,7 +9,7 @@ const request = async (url, options) => {
 };
 
 const getPhotos = async () => {
-  const response = await request(`${BASE_URL}/data`);
+  const response = await request(`${BASE_URL}data`);
   return response.json();
 };
 
