@@ -1,3 +1,5 @@
+import './image-editor.js';
+
 const MAX_HASHTAGS = 5;
 const MAX_COMMENT_LENGTH = 140;
 const HASHTAG_PATTERN = /^#[\p{L}\p{Nd}]{1,19}$/u;
