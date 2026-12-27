@@ -1,13 +1,25 @@
 import {getPhotos} from './api.js';
-import {renderPictures} from './pictures.js';
+import {createGallery} from './pictures.js';
 import {initFilters} from './filters.js';
 import './form.js';
 
-getPhotos()
-  .then((photos) => {
-    renderPictures(photos);
-    initFilters(photos, renderPictures);
-  })
-  .catch(() => {
-    document.querySelector('.data-error').classList.remove('hidden');
-  });
+const initGallery = async () => {
+  let photos;
+  try {
+    photos = await getPhotos();
+  } catch (error) {
+    const errorTemplate = document.querySelector('#data-error');
+    errorTemplate.replaceWith(errorTemplate.content);
+    return;
+  }
+
+  const renderPictures = createGallery(photos);
+  renderPictures(photos);
+  initFilters(photos, renderPictures);
+};
+
+const onWindowLoad = () => {
+  requestAnimationFrame(initGallery);
+};
+
+window.addEventListener('load', onWindowLoad, {once: true});

@@ -17,14 +17,18 @@
     <section class="img-filters  img-filters--inactive  container">
       <h2 class="img-filters__title  visually-hidden">Фильтр фотографий</h2>
       <form class="img-filters__form" action="index.html" method="get" autocomplete="off">
-        <button type=button class="img-filters__button  img-filters__button--active" id="filter-default">По умолчанию</button>
-        <button type=button class="img-filters__button" id="filter-random">Случайные</button>
-        <button type=button class="img-filters__button" id="filter-discussed">Обсуждаемые</button>
+        <template id="filter-buttons">
+          <button type="button" class="img-filters__button img-filters__button--active" id="filter-default">По умолчанию</button>
+          <button type="button" class="img-filters__button" id="filter-random">Случайные</button>
+          <button type="button" class="img-filters__button" id="filter-discussed">Обсуждаемые</button>
+        </template>
       </form>
     </section>
 
     <!-- Контейнер для изображений от других пользователей -->
-    <p class="data-error hidden" role="alert">Не удалось загрузить фотографии. Обновите страницу, чтобы попробовать ещё раз.</p>
+    <template id="data-error">
+      <p class="data-error" role="alert">Не удалось загрузить фотографии. Обновите страницу, чтобы попробовать ещё раз.</p>
+    </template>
     <section class="pictures  container">
       <h2 class="pictures__title  visually-hidden">Фотографии других пользователей</h2>
 
@@ -32,7 +36,7 @@
       <section class="img-upload">
         <div class="img-upload__wrapper">
           <h2 class="img-upload__title  visually-hidden">Загрузка фотографии</h2>
-          <form class="img-upload__form" id="upload-select-image" action="https://29.javascript.htmlacademy.pro/kekstagram" method="post" enctype="multipart/form-data" autocomplete="off">
+          <form class="img-upload__form" id="upload-select-image" action="https://32.javascript.htmlacademy.pro/kekstagram/" method="post" enctype="multipart/form-data" autocomplete="off">
 
             <!-- Изначальное состояние поля для загрузки изображения -->
             <fieldset class="img-upload__start">
@@ -134,6 +138,7 @@
       </section>
 
       <!-- Здесь будут изображения других пользователей -->
+      <div class="pictures__list"></div>
 
     </section>
 
@@ -156,7 +161,7 @@
           </div>
 
           <!-- Комментарии к изображению -->
-          <div class="social__comment-count" aria-live="polite"><span class="comments-shown">0</span> из <span class="comments-count">0</span> комментариев</div>
+          <div class="social__comment-count" aria-live="polite"><span class="social__comment-shown-count">0</span> из <span class="social__comment-total-count comments-count">0</span> комментариев</div>
           <ul class="social__comments">
             <li class="social__comment">
               <img class="social__picture" src="img/avatar-4.svg" alt="Аватар комментатора фотографии" width="35" height="35">
@@ -233,7 +238,6 @@
   <template id="messages">
     <div class="img-upload__message  img-upload__message--loading">Загружаем...</div>
   </template>
-<script src="js/functions.js"></script>
 <script src="js/vendor/pristine/pristine.min.js"></script>
 <script src="js/vendor/nouislider/nouislider.min.js"></script>
 <script type="module" src="js/main.js"></script>

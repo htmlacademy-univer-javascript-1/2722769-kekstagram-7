@@ -1,46 +1,53 @@
-import {debounce, getRandomNumber} from './util.js';
+import {debounce} from './util.js';
 
 const RANDOM_PHOTOS_COUNT = 10;
+const ACTIVE_CLASS = 'img-filters__button--active';
 const filters = document.querySelector('.img-filters');
 
 const getRandomPhotos = (photos) => {
-  const remaining = photos.slice();
-  const result = [];
+  const remainingPhotos = photos.slice();
+  const randomPhotos = [];
 
-  while (result.length < RANDOM_PHOTOS_COUNT && remaining.length > 0) {
-    const index = getRandomNumber(0, remaining.length - 1);
-    const [photo] = remaining.splice(index, 1);
-    result.push(photo);
+  while (randomPhotos.length < RANDOM_PHOTOS_COUNT && remainingPhotos.length > 0) {
+    const index = Math.floor(Math.random() * remainingPhotos.length);
+    const [photo] = remainingPhotos.splice(index, 1);
+    randomPhotos.push(photo);
   }
 
-  return result;
+  return randomPhotos;
 };
 
-const getFilteredPhotos = (photos, filter) => {
-  switch (filter) {
-    case 'filter-random':
-      return getRandomPhotos(photos);
-    case 'filter-discussed':
-      return photos.slice().sort((a, b) => b.comments.length - a.comments.length);
-    default:
-      return photos;
-  }
-};
+const compareByComments = (firstPhoto, secondPhoto) => secondPhoto.comments.length - firstPhoto.comments.length;
 
-const initFilters = (photos, renderPictures) => {
-  const updatePictures = debounce((filter) => renderPictures(getFilteredPhotos(photos, filter)));
-  filters.classList.remove('img-filters--inactive');
+const initFilters = (photos, onFilterChange) => {
+  const discussedPhotos = photos.slice().sort(compareByComments);
+  const buttonsTemplate = filters.querySelector('#filter-buttons');
+  buttonsTemplate.replaceWith(buttonsTemplate.content);
+  let activeButton = filters.querySelector(`.${ACTIVE_CLASS}`);
+  const updatePictures = debounce((filter) => {
+    if (filter === 'filter-random') {
+      onFilterChange(getRandomPhotos(photos));
+      return;
+    }
+    onFilterChange(filter === 'filter-discussed' ? discussedPhotos : photos);
+  });
 
-  filters.addEventListener('click', (evt) => {
+  const onFiltersClick = (evt) => {
     const button = evt.target.closest('.img-filters__button');
     if (!button) {
       return;
     }
 
-    filters.querySelector('.img-filters__button--active').classList.remove('img-filters__button--active');
-    button.classList.add('img-filters__button--active');
+    if (button !== activeButton) {
+      activeButton.classList.remove(ACTIVE_CLASS);
+      button.classList.add(ACTIVE_CLASS);
+      activeButton = button;
+    }
     updatePictures(button.id);
-  });
+  };
+
+  filters.addEventListener('click', onFiltersClick);
+  filters.classList.remove('img-filters--inactive');
 };
 
 export {initFilters};

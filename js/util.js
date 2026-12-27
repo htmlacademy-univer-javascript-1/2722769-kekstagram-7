@@ -1,15 +1,20 @@
-const getRandomNumber = (min, max) => Math.floor(Math.random() * (max - min + 1) + min);
+const DEBOUNCE_DELAY = 500;
 
-const getRandomArrayElement = (array) => array[getRandomNumber(0, array.length - 1)];
+const isEscapeKey = (evt) => evt.key === 'Escape';
+
+const setModalVisibility = (modal, isOpen) => {
+  modal.classList.toggle('hidden', !isOpen);
+  document.body.classList.toggle('modal-open', isOpen);
+};
 
 // Источник: https://www.freecodecamp.org/news/javascript-debounce-example
-function debounce(callback, timeoutDelay = 500) {
+const debounce = (callback, timeoutDelay = DEBOUNCE_DELAY) => {
   let timeoutId;
 
-  return (...rest) => {
+  return (...args) => {
     clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => callback.apply(this, rest), timeoutDelay);
+    timeoutId = setTimeout(() => callback(...args), timeoutDelay);
   };
-}
+};
 
-export {getRandomNumber, getRandomArrayElement, debounce};
+export {debounce, isEscapeKey, setModalVisibility};
