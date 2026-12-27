@@ -669,6 +669,13 @@ main {
   border: none;
 }
 
+.img-upload__error {
+  max-width: 450px;
+  margin: 0 auto 10px;
+  color: #ffe753;
+  text-transform: none;
+}
+
 .text__hashtags {
   width: 450px;
 
