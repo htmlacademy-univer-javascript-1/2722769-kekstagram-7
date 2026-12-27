@@ -11,10 +11,24 @@ const EFFECTS = {
 
 const form = document.querySelector('.img-upload__form');
 const preview = form.querySelector('.img-upload__preview img');
+const defaultPreview = preview.getAttribute('src');
+const effectPreviews = form.querySelectorAll('.effects__preview');
+let previewUrl = null;
 const scaleValue = form.querySelector('.scale__control--value');
 const effectLevel = form.querySelector('.img-upload__effect-level');
 const effectValue = effectLevel.querySelector('.effect-level__value');
 const slider = effectLevel.querySelector('.effect-level__slider');
+
+const setPreview = (file) => {
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+  }
+  previewUrl = file ? URL.createObjectURL(file) : null;
+  preview.src = previewUrl || defaultPreview;
+  effectPreviews.forEach((element) => {
+    element.style.backgroundImage = previewUrl ? `url("${previewUrl}")` : '';
+  });
+};
 
 const setScale = (value) => {
   const scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, value));
@@ -63,6 +77,9 @@ form.querySelector('.effects__list').addEventListener('change', (evt) => {
 });
 
 form.addEventListener('reset', () => {
+  setPreview(null);
   setScale(MAX_SCALE);
   setEffect('none');
 });
+
+export {setPreview};
