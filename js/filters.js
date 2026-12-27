@@ -21,6 +21,8 @@ const compareByComments = (firstPhoto, secondPhoto) => secondPhoto.comments.leng
 
 const initFilters = (photos, onFilterChange) => {
   const discussedPhotos = photos.slice().sort(compareByComments);
+  const buttonsTemplate = filters.querySelector('#filter-buttons');
+  buttonsTemplate.replaceWith(buttonsTemplate.content);
   let activeButton = filters.querySelector(`.${ACTIVE_CLASS}`);
   const updatePictures = debounce((filter) => {
     if (filter === 'filter-random') {

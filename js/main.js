@@ -4,14 +4,22 @@ import {initFilters} from './filters.js';
 import './form.js';
 
 const initGallery = async () => {
+  let photos;
   try {
-    const photos = await getPhotos();
-    const renderPictures = createGallery(photos);
-    renderPictures(photos);
-    initFilters(photos, renderPictures);
+    photos = await getPhotos();
   } catch (error) {
-    document.querySelector('.data-error').classList.remove('hidden');
+    const errorTemplate = document.querySelector('#data-error');
+    errorTemplate.replaceWith(errorTemplate.content);
+    return;
   }
+
+  const renderPictures = createGallery(photos);
+  renderPictures(photos);
+  initFilters(photos, renderPictures);
 };
 
-initGallery();
+const onWindowLoad = () => {
+  requestAnimationFrame(initGallery);
+};
+
+window.addEventListener('load', onWindowLoad, {once: true});
