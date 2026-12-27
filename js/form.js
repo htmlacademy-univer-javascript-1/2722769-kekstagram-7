@@ -1,4 +1,4 @@
-import './image-editor.js';
+import {setPreview} from './image-editor.js';
 import {sendPhoto} from './api.js';
 import {showMessage} from './message.js';
 
@@ -48,9 +48,18 @@ const onDocumentKeydown = (evt) => {
 };
 
 fileInput.addEventListener('change', () => {
-  if (fileInput.files.length === 0) {
+  const [file] = fileInput.files;
+  if (!file) {
     return;
   }
+  if (file.type && !file.type.startsWith('image/')) {
+    fileInput.value = '';
+    fileInput.setCustomValidity('Выберите файл изображения.');
+    fileInput.reportValidity();
+    fileInput.setCustomValidity('');
+    return;
+  }
+  setPreview(file);
   overlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
   document.addEventListener('keydown', onDocumentKeydown);
