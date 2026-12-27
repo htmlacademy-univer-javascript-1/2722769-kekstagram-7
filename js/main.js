@@ -1,3 +1,5 @@
 import {generatePhotosCollection} from './data.js';
+import {renderPictures} from './pictures.js';
 
-generatePhotosCollection();
+const photos = generatePhotosCollection();
+renderPictures(photos);
