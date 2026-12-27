@@ -1,4 +1,6 @@
 import './image-editor.js';
+import {sendPhoto} from './api.js';
+import {showMessage} from './message.js';
 
 const MAX_HASHTAGS = 5;
 const MAX_COMMENT_LENGTH = 140;
@@ -9,6 +11,8 @@ const fileInput = form.querySelector('.img-upload__input');
 const overlay = form.querySelector('.img-upload__overlay');
 const hashtags = form.querySelector('.text__hashtags');
 const description = form.querySelector('.text__description');
+const submitButton = form.querySelector('.img-upload__submit');
+let uploadController = null;
 
 const pristine = new Pristine(form, {
   classTo: 'img-upload__field-wrapper',
@@ -53,14 +57,35 @@ fileInput.addEventListener('change', () => {
 });
 
 form.addEventListener('reset', () => {
+  if (uploadController) {
+    uploadController.abort();
+  }
   overlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
   pristine.reset();
 });
 
-form.addEventListener('submit', (evt) => {
-  if (!pristine.validate()) {
-    evt.preventDefault();
+form.addEventListener('submit', async (evt) => {
+  evt.preventDefault();
+  if (submitButton.disabled || !pristine.validate()) {
+    return;
   }
+
+  submitButton.disabled = true;
+  uploadController = new AbortController();
+  try {
+    await sendPhoto(new FormData(form), uploadController.signal);
+  } catch (error) {
+    if (error.name !== 'AbortError') {
+      showMessage('error');
+    }
+    return;
+  } finally {
+    uploadController = null;
+    submitButton.disabled = false;
+  }
+
+  form.reset();
+  showMessage('success');
 });

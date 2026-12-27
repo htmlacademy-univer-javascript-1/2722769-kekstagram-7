@@ -1,6 +1,9 @@
-import {generatePhotosCollection} from './data.js';
+import {getPhotos} from './api.js';
 import {renderPictures} from './pictures.js';
 import './form.js';
 
-const photos = generatePhotosCollection();
-renderPictures(photos);
+getPhotos()
+  .then(renderPictures)
+  .catch(() => {
+    document.querySelector('.data-error').classList.remove('hidden');
+  });
