@@ -1,13 +1,17 @@
 import {getPhotos} from './api.js';
-import {renderPictures} from './pictures.js';
+import {createGallery} from './pictures.js';
 import {initFilters} from './filters.js';
 import './form.js';
 
-getPhotos()
-  .then((photos) => {
+const initGallery = async () => {
+  try {
+    const photos = await getPhotos();
+    const renderPictures = createGallery(photos);
     renderPictures(photos);
     initFilters(photos, renderPictures);
-  })
-  .catch(() => {
+  } catch (error) {
     document.querySelector('.data-error').classList.remove('hidden');
-  });
+  }
+};
+
+initGallery();

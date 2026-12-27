@@ -1,28 +1,36 @@
+import {isEscapeKey} from './util.js';
+
+const templates = {
+  error: document.querySelector('#error').content.firstElementChild,
+  success: document.querySelector('#success').content.firstElementChild
+};
+
 const showMessage = (type) => {
-  const message = document.querySelector(`#${type}`).content.firstElementChild.cloneNode(true);
+  const message = templates[type].cloneNode(true);
   const button = message.querySelector(`.${type}__button`);
   const previousFocus = document.activeElement;
 
-  function closeMessage() {
-    message.remove();
-    window.removeEventListener('keydown', onMessageKeydown, true);
-    previousFocus.focus();
-  }
-
-  function onMessageKeydown(evt) {
-    if (evt.key === 'Escape') {
+  const onWindowKeydown = (evt) => {
+    if (isEscapeKey(evt)) {
       evt.stopPropagation();
       closeMessage();
     }
-  }
+  };
 
-  button.addEventListener('click', closeMessage);
-  message.addEventListener('click', (evt) => {
-    if (evt.target === message) {
+  const onMessageClick = (evt) => {
+    if (evt.target === message || button.contains(evt.target)) {
       closeMessage();
     }
-  });
-  window.addEventListener('keydown', onMessageKeydown, true);
+  };
+
+  function closeMessage() {
+    message.remove();
+    window.removeEventListener('keydown', onWindowKeydown, true);
+    previousFocus.focus();
+  }
+
+  message.addEventListener('click', onMessageClick);
+  window.addEventListener('keydown', onWindowKeydown, true);
   document.body.append(message);
   button.focus();
 };

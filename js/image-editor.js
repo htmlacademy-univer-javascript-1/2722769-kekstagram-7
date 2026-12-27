@@ -1,6 +1,7 @@
 const SCALE_STEP = 25;
 const MIN_SCALE = 25;
 const MAX_SCALE = 100;
+const ORIGINAL_EFFECT = 'none';
 const EFFECTS = {
   chrome: {filter: 'grayscale', min: 0, max: 1, step: 0.1, unit: ''},
   sepia: {filter: 'sepia', min: 0, max: 1, step: 0.1, unit: ''},
@@ -9,15 +10,18 @@ const EFFECTS = {
   heat: {filter: 'brightness', min: 1, max: 3, step: 0.1, unit: ''}
 };
 
-const form = document.querySelector('.img-upload__form');
-const preview = form.querySelector('.img-upload__preview img');
+const preview = document.querySelector('.img-upload__preview img');
 const defaultPreview = preview.getAttribute('src');
-const effectPreviews = form.querySelectorAll('.effects__preview');
-let previewUrl = null;
-const scaleValue = form.querySelector('.scale__control--value');
-const effectLevel = form.querySelector('.img-upload__effect-level');
+const effectPreviews = document.querySelectorAll('.effects__preview');
+const scaleValue = document.querySelector('.scale__control--value');
+const effectLevel = document.querySelector('.img-upload__effect-level');
 const effectValue = effectLevel.querySelector('.effect-level__value');
 const slider = effectLevel.querySelector('.effect-level__slider');
+
+const smallerButton = document.querySelector('.scale__control--smaller');
+const biggerButton = document.querySelector('.scale__control--bigger');
+const effectsList = document.querySelector('.effects__list');
+let previewUrl = null;
 
 const setPreview = (file) => {
   if (previewUrl) {
@@ -33,24 +37,20 @@ const setPreview = (file) => {
 const setScale = (value) => {
   const scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, value));
   scaleValue.value = `${scale}%`;
-  preview.style.transform = `scale(${scale / 100})`;
+  preview.style.transform = `scale(${scale / MAX_SCALE})`;
 };
 
-form.querySelector('.scale__control--smaller').addEventListener('click', () => {
-  setScale(parseInt(scaleValue.value, 10) - SCALE_STEP);
-});
-
-form.querySelector('.scale__control--bigger').addEventListener('click', () => {
-  setScale(parseInt(scaleValue.value, 10) + SCALE_STEP);
-});
+const onSmallerButtonClick = () => setScale(parseInt(scaleValue.value, 10) - SCALE_STEP);
+const onBiggerButtonClick = () => setScale(parseInt(scaleValue.value, 10) + SCALE_STEP);
 
 const setEffect = (name) => {
   if (slider.noUiSlider) {
     slider.noUiSlider.destroy();
   }
 
-  effectLevel.classList.toggle('hidden', name === 'none');
-  if (name === 'none') {
+  const isOriginal = name === ORIGINAL_EFFECT;
+  effectLevel.classList.toggle('hidden', isOriginal);
+  if (isOriginal) {
     preview.style.filter = '';
     effectValue.value = '';
     return;
@@ -65,21 +65,30 @@ const setEffect = (name) => {
     handleAttributes: [{'aria-label': 'Интенсивность эффекта'}]
   });
 
-  slider.noUiSlider.on('update', (values) => {
-    const level = Number(values[0]);
+  const onSliderUpdate = ([value]) => {
+    const level = Number(value);
     effectValue.value = level;
     preview.style.filter = `${filter}(${level}${unit})`;
-  });
+  };
+  slider.noUiSlider.on('update', onSliderUpdate);
 };
 
-form.querySelector('.effects__list').addEventListener('change', (evt) => {
-  setEffect(evt.target.value);
-});
+const onEffectsChange = (evt) => setEffect(evt.target.value);
 
-form.addEventListener('reset', () => {
+const openEditor = (file) => {
+  setPreview(file);
+  smallerButton.addEventListener('click', onSmallerButtonClick);
+  biggerButton.addEventListener('click', onBiggerButtonClick);
+  effectsList.addEventListener('change', onEffectsChange);
+};
+
+const resetEditor = () => {
+  smallerButton.removeEventListener('click', onSmallerButtonClick);
+  biggerButton.removeEventListener('click', onBiggerButtonClick);
+  effectsList.removeEventListener('change', onEffectsChange);
   setPreview(null);
   setScale(MAX_SCALE);
-  setEffect('none');
-});
+  setEffect(ORIGINAL_EFFECT);
+};
 
-export {setPreview};
+export {openEditor, resetEditor};
