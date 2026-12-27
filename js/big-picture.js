@@ -1,16 +1,21 @@
+const COMMENTS_PER_PAGE = 5;
+
 const bigPicture = document.querySelector('.big-picture');
 const image = bigPicture.querySelector('.big-picture__img img');
 const caption = bigPicture.querySelector('.social__caption');
 const likesCount = bigPicture.querySelector('.likes-count');
 const commentsCount = bigPicture.querySelector('.comments-count');
+const commentsShown = bigPicture.querySelector('.comments-shown');
+const commentsLoader = bigPicture.querySelector('.comments-loader');
 const commentsList = bigPicture.querySelector('.social__comments');
 const commentTemplate = commentsList.querySelector('.social__comment');
 const closeButton = bigPicture.querySelector('.big-picture__cancel');
 
-const renderComments = (comments) => {
+const renderNextComments = (comments) => {
+  const start = commentsList.childElementCount;
   const fragment = document.createDocumentFragment();
 
-  comments.forEach((comment) => {
+  comments.slice(start, start + COMMENTS_PER_PAGE).forEach((comment) => {
     const element = commentTemplate.cloneNode(true);
     const avatar = element.querySelector('.social__picture');
     avatar.src = comment.avatar;
@@ -19,9 +24,9 @@ const renderComments = (comments) => {
     fragment.append(element);
   });
 
-  commentsList.replaceChildren(fragment);
-  commentsList.scrollTop = 0;
-  commentsCount.textContent = comments.length;
+  commentsList.append(fragment);
+  commentsShown.textContent = commentsList.childElementCount;
+  commentsLoader.classList.toggle('hidden', commentsList.childElementCount >= comments.length);
 };
 
 const openBigPicture = (photo, thumbnail) => {
@@ -32,9 +37,14 @@ const openBigPicture = (photo, thumbnail) => {
   image.src = photo.url;
   image.alt = photo.description;
   caption.textContent = photo.description;
-  renderComments(photo.comments);
-  bigPicture.querySelector('.social__comment-count').classList.add('hidden');
-  bigPicture.querySelector('.comments-loader').classList.add('hidden');
+  commentsList.replaceChildren();
+  commentsList.scrollTop = 0;
+  commentsCount.textContent = photo.comments.length;
+  renderNextComments(photo.comments);
+
+  const onCommentsLoaderClick = () => {
+    renderNextComments(photo.comments);
+  };
 
   const updateLikes = () => {
     likesCount.textContent = photo.likes;
@@ -56,6 +66,7 @@ const openBigPicture = (photo, thumbnail) => {
     document.removeEventListener('keydown', onDocumentKeydown);
     closeButton.removeEventListener('click', closeBigPicture);
     likesCount.removeEventListener('click', onLikeClick);
+    commentsLoader.removeEventListener('click', onCommentsLoaderClick);
     thumbnail.focus();
   }
 
@@ -72,6 +83,7 @@ const openBigPicture = (photo, thumbnail) => {
   document.addEventListener('keydown', onDocumentKeydown);
   closeButton.addEventListener('click', closeBigPicture);
   likesCount.addEventListener('click', onLikeClick);
+  commentsLoader.addEventListener('click', onCommentsLoaderClick);
   closeButton.focus();
 };
 
