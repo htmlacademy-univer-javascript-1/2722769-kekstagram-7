@@ -836,7 +836,10 @@ main {
 
 .likes-count {
   position: relative;
-  padding-left: 30px;
+  padding: 0 0 0 30px;
+  border: none;
+  background: transparent;
+  font: inherit;
 
   color: #f48181;
 
